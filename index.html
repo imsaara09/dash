@@ -1,253 +1,214 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <title>Service Operations Dashboard</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f7fb;
-      color: #374151;
-    }
+<style>
 
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+}
 
-    .sidebar {
-      width: 220px;
-      background: #ffffff;
-      border-right: 1px solid #e5e7eb;
-      padding: 28px 18px;
-      box-sizing: border-box;
-    }
+/* Layout */
+.container {
+  display: flex;
+}
 
-    .sidebar-title {
-      font-size: 30px;
-      font-weight: bold;
-      margin-bottom: 28px;
-      color: #6b7280;
-    }
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  background: #ffffff;
+  padding: 20px;
+  border-right: 1px solid #e5e7eb;
+}
 
-    .nav-item {
-      padding: 14px 16px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      cursor: pointer;
-      color: #6b7280;
-      font-size: 22px;
-      transition: 0.2s ease;
-    }
+/* Main menu (ServiceNow) */
+.main-menu {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: bold;
+  color: #000000;
+  background: #f8fafc;
+}
 
-    .nav-item:hover {
-      background: #eef4fb;
-    }
+.main-menu:hover {
+  background: #e6effa;
+}
 
-    .nav-item.active {
-      background: linear-gradient(to right, #356aa0, #5d8fbe);
-      color: white;
-    }
+/* Arrow */
+.dropdown-arrow {
+  font-size: 16px;
+}
 
-    .main-content {
-      flex: 1;
-      padding: 32px;
-      box-sizing: border-box;
-    }
+/* Dropdown container */
+.dropdown {
+  display: none;
+  margin-top: 8px;
+  border-left: 2px solid #e5e7eb;
+  padding-left: 6px;
+}
 
-    .page-header h1 {
-      margin: 0;
-      font-size: 46px;
-      color: #9ca3af;
-      text-align: center;
-    }
+/* Sub menu items */
+.nav-sub-item {
+  font-size: 15px;
+  font-weight: bold;
+  color: #000000;
+  padding: 10px 14px 10px 20px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
 
-    .page-header p {
-      margin-top: 8px;
-      color: #b0b7c3;
-      text-align: center;
-      font-size: 16px;
-    }
+.nav-sub-item:hover {
+  background: #e6effa;
+}
 
-    .count-card {
-      margin: 28px auto 24px auto;
-      background: white;
-      border-radius: 16px;
-      padding: 28px;
-      width: 260px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-      text-align: center;
-    }
+.nav-sub-item.active {
+  background: #5b8bd3;
+  color: white;
+}
 
-    .count-value {
-      font-size: 54px;
-      color: #9ca3af;
-      font-weight: bold;
-    }
+/* Main content */
+.content {
+  flex: 1;
+  padding: 30px;
+}
 
-    .count-label {
-      margin-top: 8px;
-      color: #9ca3af;
-      font-size: 20px;
-    }
+/* Sections */
+.content-section {
+  display: none;
+}
 
-    .section-title {
-      font-size: 28px;
-      margin: 18px 0 16px 0;
-      color: #6b7280;
-    }
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
 
-    .table-wrapper {
-      overflow-x: auto;
-    }
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: white;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    }
+th {
+  background: #eef4fb;
+}
 
-    th, td {
-      padding: 14px;
-      text-align: left;
-      font-size: 14px;
-    }
-
-    th {
-      background: #eef5fd;
-      color: #6b7280;
-    }
-
-    tr:nth-child(even) {
-      background: #fafafa;
-    }
-
-    .priority1, .priority2, .priority3, .priority4 {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 8px;
-      color: white;
-      font-weight: bold;
-      font-size: 12px;
-    }
-
-    .priority1 { background: #b91c1c; }
-    .priority2 { background: #ea580c; }
-    .priority3 { background: #ca8a04; }
-    .priority4 { background: #5b8bd3; }
-
-    .placeholder {
-      margin-top: 30px;
-      background: white;
-      padding: 24px;
-      border-radius: 12px;
-      color: #9ca3af;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-      font-size: 18px;
-    }
-  </style>
+</style>
 </head>
+
 <body>
-  <div class="app-shell">
 
-    <aside class="sidebar">
-      <div class="sidebar-title">ServiceNow</div>
-      <div class="nav-item active" onclick="showSection('incidents', this)">Incidents</div>
-      <div class="nav-item" onclick="showSection('requests', this)">Requests</div>
-      <div class="nav-item" onclick="showSection('changes', this)">Changes</div>
-    </aside>
+<div class="container">
 
-    <main class="main-content">
-      <div class="page-header">
-        <h1>Service Operations Dashboard</h1>
-        <p>Daily snapshot - refreshed {{ ansible_date_time.date }} {{ ansible_date_time.time[:5] }}</p>
-      </div>
+  <!-- Sidebar -->
+  <div class="sidebar">
 
-      <section id="incidents" class="content-section">
-        <div class="count-card">
-          <div class="count-value">{{ snow_incidents_result.record | default([]) | length }}</div>
-          <div class="count-label">Open Incidents</div>
-        </div>
+    <div class="main-menu" onclick="toggleDropdown()">
+      <span>ServiceNow</span>
+      <span id="servicenow-arrow" class="dropdown-arrow">▴</span>
+    </div>
 
-        <h2 class="section-title">Top 5 Open Incidents</h2>
-
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Incident</th>
-                <th>Description</th>
-                <th>State</th>
-                <th>Priority</th>
-                <th>Assigned To</th>
-                <th>Opened</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for i in (snow_incidents_result.record | default([]))[:5] %}
-              <tr>
-                <td>{{ i.number | default('') }}</td>
-                <td>{{ i.short_description | default('') }}</td>
-                <td>{{ i.state.display_value if i.state is mapping else i.state }}</td>
-                <td>
-                  {% set p = i.priority.display_value if i.priority is mapping else i.priority %}
-                  {% if '1' in (p|string) %}
-                    <span class="priority1">{{ p }}</span>
-                  {% elif '2' in (p|string) %}
-                    <span class="priority2">{{ p }}</span>
-                  {% elif '3' in (p|string) %}
-                    <span class="priority3">{{ p }}</span>
-                  {% else %}
-                    <span class="priority4">{{ p }}</span>
-                  {% endif %}
-                </td>
-                <td>
-                  {% if i.assigned_to is mapping and i.assigned_to.display_value %}
-                    {{ i.assigned_to.display_value }}
-                  {% elif i.assigned_to %}
-                    {{ i.assigned_to }}
-                  {% else %}
-                    Unassigned
-                  {% endif %}
-                </td>
-                <td>{{ i.opened_at | default('') }}</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="requests" class="content-section" style="display:none;">
-        <h2 class="section-title">Requests</h2>
-        <div class="placeholder">Requests section will be added here.</div>
-      </section>
-
-      <section id="changes" class="content-section" style="display:none;">
-        <h2 class="section-title">Changes</h2>
-        <div class="placeholder">Changes section will be added here.</div>
-      </section>
-    </main>
+    <div id="servicenow-menu" class="dropdown">
+      <div class="nav-sub-item active" onclick="showSection('incidents', this)">Incidents</div>
+      <div class="nav-sub-item" onclick="showSection('requests', this)">Requests</div>
+      <div class="nav-sub-item" onclick="showSection('changes', this)">Changes</div>
+      <div class="nav-sub-item" onclick="showSection('problems', this)">Problems</div>
+    </div>
 
   </div>
 
-  <script>
-    function showSection(sectionId, clickedItem) {
-      const sections = document.querySelectorAll('.content-section');
-      sections.forEach(section => section.style.display = 'none');
+  <!-- Content -->
+  <div class="content">
 
-      document.getElementById(sectionId).style.display = 'block';
+    <!-- Incidents -->
+    <div id="incidents" class="content-section" style="display:block;">
+      <h2>Top 5 Open Incidents</h2>
 
-      const items = document.querySelectorAll('.nav-item');
-      items.forEach(item => item.classList.remove('active'));
+      <table>
+        <tr>
+          <th>Incident</th>
+          <th>Description</th>
+        </tr>
 
-      clickedItem.classList.add('active');
-    }
-  </script>
+        {% for i in snow_incidents_result.record[:5] %}
+        <tr>
+          <td>{{ i.number }}</td>
+          <td>{{ i.short_description }}</td>
+        </tr>
+        {% endfor %}
+
+      </table>
+    </div>
+
+    <!-- Requests -->
+    <div id="requests" class="content-section">
+      <h2>Requests</h2>
+      <p>No data yet</p>
+    </div>
+
+    <!-- Changes -->
+    <div id="changes" class="content-section">
+      <h2>Changes</h2>
+      <p>No data yet</p>
+    </div>
+
+    <!-- Problems -->
+    <div id="problems" class="content-section">
+      <h2>Problems</h2>
+      <p>No data yet</p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+/* Toggle dropdown */
+function toggleDropdown() {
+  const menu = document.getElementById("servicenow-menu");
+  const arrow = document.getElementById("servicenow-arrow");
+
+  if (menu.style.display === "block") {
+    menu.style.display = "none";
+    arrow.textContent = "▾";
+  } else {
+    menu.style.display = "block";
+    arrow.textContent = "▴";
+  }
+}
+
+/* Switch sections */
+function showSection(sectionId, clickedItem) {
+  const sections = document.querySelectorAll('.content-section');
+  sections.forEach(section => section.style.display = 'none');
+
+  document.getElementById(sectionId).style.display = 'block';
+
+  const items = document.querySelectorAll('.nav-sub-item');
+  items.forEach(item => item.classList.remove('active'));
+
+  clickedItem.classList.add('active');
+}
+
+/* Expand dropdown by default */
+document.addEventListener("DOMContentLoaded", function () {
+  const menu = document.getElementById("servicenow-menu");
+  const arrow = document.getElementById("servicenow-arrow");
+
+  if (menu) menu.style.display = "block";
+  if (arrow) arrow.textContent = "▴";
+});
+
+</script>
+
 </body>
 </html>
