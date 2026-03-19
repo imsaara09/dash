@@ -1,1 +1,253 @@
-sss
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Service Operations Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #374151;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      padding: 28px 18px;
+      box-sizing: border-box;
+    }
+
+    .sidebar-title {
+      font-size: 30px;
+      font-weight: bold;
+      margin-bottom: 28px;
+      color: #6b7280;
+    }
+
+    .nav-item {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      color: #6b7280;
+      font-size: 22px;
+      transition: 0.2s ease;
+    }
+
+    .nav-item:hover {
+      background: #eef4fb;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(to right, #356aa0, #5d8fbe);
+      color: white;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 32px;
+      box-sizing: border-box;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 46px;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    .page-header p {
+      margin-top: 8px;
+      color: #b0b7c3;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .count-card {
+      margin: 28px auto 24px auto;
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      width: 260px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .count-value {
+      font-size: 54px;
+      color: #9ca3af;
+      font-weight: bold;
+    }
+
+    .count-label {
+      margin-top: 8px;
+      color: #9ca3af;
+      font-size: 20px;
+    }
+
+    .section-title {
+      font-size: 28px;
+      margin: 18px 0 16px 0;
+      color: #6b7280;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #eef5fd;
+      color: #6b7280;
+    }
+
+    tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    .priority1, .priority2, .priority3, .priority4 {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .priority1 { background: #b91c1c; }
+    .priority2 { background: #ea580c; }
+    .priority3 { background: #ca8a04; }
+    .priority4 { background: #5b8bd3; }
+
+    .placeholder {
+      margin-top: 30px;
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      color: #9ca3af;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <aside class="sidebar">
+      <div class="sidebar-title">ServiceNow</div>
+      <div class="nav-item active" onclick="showSection('incidents', this)">Incidents</div>
+      <div class="nav-item" onclick="showSection('requests', this)">Requests</div>
+      <div class="nav-item" onclick="showSection('changes', this)">Changes</div>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Service Operations Dashboard</h1>
+        <p>Daily snapshot - refreshed {{ ansible_date_time.date }} {{ ansible_date_time.time[:5] }}</p>
+      </div>
+
+      <section id="incidents" class="content-section">
+        <div class="count-card">
+          <div class="count-value">{{ snow_incidents_result.record | default([]) | length }}</div>
+          <div class="count-label">Open Incidents</div>
+        </div>
+
+        <h2 class="section-title">Top 5 Open Incidents</h2>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Incident</th>
+                <th>Description</th>
+                <th>State</th>
+                <th>Priority</th>
+                <th>Assigned To</th>
+                <th>Opened</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for i in (snow_incidents_result.record | default([]))[:5] %}
+              <tr>
+                <td>{{ i.number | default('') }}</td>
+                <td>{{ i.short_description | default('') }}</td>
+                <td>{{ i.state.display_value if i.state is mapping else i.state }}</td>
+                <td>
+                  {% set p = i.priority.display_value if i.priority is mapping else i.priority %}
+                  {% if '1' in (p|string) %}
+                    <span class="priority1">{{ p }}</span>
+                  {% elif '2' in (p|string) %}
+                    <span class="priority2">{{ p }}</span>
+                  {% elif '3' in (p|string) %}
+                    <span class="priority3">{{ p }}</span>
+                  {% else %}
+                    <span class="priority4">{{ p }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if i.assigned_to is mapping and i.assigned_to.display_value %}
+                    {{ i.assigned_to.display_value }}
+                  {% elif i.assigned_to %}
+                    {{ i.assigned_to }}
+                  {% else %}
+                    Unassigned
+                  {% endif %}
+                </td>
+                <td>{{ i.opened_at | default('') }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="requests" class="content-section" style="display:none;">
+        <h2 class="section-title">Requests</h2>
+        <div class="placeholder">Requests section will be added here.</div>
+      </section>
+
+      <section id="changes" class="content-section" style="display:none;">
+        <h2 class="section-title">Changes</h2>
+        <div class="placeholder">Changes section will be added here.</div>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    function showSection(sectionId, clickedItem) {
+      const sections = document.querySelectorAll('.content-section');
+      sections.forEach(section => section.style.display = 'none');
+
+      document.getElementById(sectionId).style.display = 'block';
+
+      const items = document.querySelectorAll('.nav-item');
+      items.forEach(item => item.classList.remove('active'));
+
+      clickedItem.classList.add('active');
+    }
+  </script>
+</body>
+</html>
